@@ -1,0 +1,25 @@
+# ==============================================================================
+# Yazi 按键映射 - vim 风格
+# ==============================================================================
+
+[manager]
+# 基本导航
+prepend_keymap = [
+  # 用 a 创建新文件（替代默认的 a 创建文件 + 进入重命名）
+  { on = "<C-n>", run = "create", desc = "Create file" },
+
+  # vim 风格的可视模式批量选择
+  { on = "V", run = "visual_mode", desc = "Enter visual mode" },
+  { on = "v", run = "visual_mode --select", desc = "Visual select" },
+
+  # 快速跳转
+  { on = "g", run = "cd ~", desc = "Go home" },
+  { on = "G", run = "arrow bot", desc = "Go bottom" },
+  { on = "H", run = "arrow top", desc = "Go top" },
+
+  # 用系统打开
+  { on = "o", run = 'shell --confirm "open $0"', desc = "Open with system" },
+
+  # 在当前目录打开终端
+  { on = "<C-t>", run = 'shell --block --confirm "$SHELL"', desc = "Open shell here" },
+]

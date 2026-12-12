@@ -1,0 +1,100 @@
+# ==============================================================================
+# Yazi 主题 - Catppuccin Mocha
+# ==============================================================================
+
+# 文件管理器组件
+[manager]
+cwd = { fg = "#cba6f7" }
+
+# 边框
+border_symbol = "│"
+border_style = { fg = "#7f849c" }
+
+# 边角标记
+hovered = { fg = "#1e1e2e", bg = "#89b4fa" }
+preview_hovered = { underline = true }
+
+# 查找高亮
+find_keyword = { fg = "#f9e2af", italic = true }
+find_position = { fg = "#f5c2e7", bg = "reset", italic = true }
+
+# 标记 (用 m 添加)
+marker_selected = { fg = "#a6e3a1", bg = "#a6e3a1" }
+marker_copied = { fg = "#f38ba8", bg = "#f38ba8" }
+marker_cut = { fg = "#f38ba8", bg = "#f38ba8" }
+
+# 计数 (底部)
+count_selected = { fg = "#a6e3a1" }
+count_copied = { fg = "#f38ba8" }
+count_cut = { fg = "#f38ba8" }
+
+# 状态栏
+[status]
+separator_open = ""
+separator_close = ""
+separator_style = { fg = "#313244", bg = "#313244" }
+
+# 模式 (normal/select/visual)
+mode_normal = { fg = "#1e1e2e", bg = "#89b4fa", bold = true }
+mode_select = { fg = "#1e1e2e", bg = "#a6e3a1", bold = true }
+mode_visual = { fg = "#1e1e2e", bg = "#fab387", bold = true }
+
+# 进度条
+progress_label = { fg = "#cdd6f4", bold = true }
+progress_normal = { fg = "#89b4fa", bg = "#313244" }
+progress_error = { fg = "#f38ba8", bg = "#313244" }
+
+# 权限 (rwx)
+permissions_t = { fg = "#a6e3a1" }
+permissions_r = { fg = "#f9e2af" }
+permissions_w = { fg = "#f38ba8" }
+permissions_x = { fg = "#fab387" }
+permissions_s = { fg = "#7f849c" }
+
+# 文件类型颜色
+[filetype]
+rules = [
+  # 目录
+  { mime = "inode/directory", fg = "#89b4fa" },
+
+  # 可执行
+  { mime = "inode/x-empty", fg = "#fab387" },
+  { mime = "application/x-executable", fg = "#a6e3a1" },
+
+  # 图片
+  { mime = "image/*", fg = "#94e2d5" },
+
+  # 视频
+  { mime = "video/*", fg = "#f5c2e7" },
+
+  # 音频
+  { mime = "audio/*", fg = "#f5c2e7" },
+
+  # PDF
+  { mime = "application/pdf", fg = "#f38ba8" },
+
+  # 压缩包
+  { mime = "application/zip", fg = "#eba0ac" },
+  { mime = "application/gzip", fg = "#eba0ac" },
+  { mime = "application/x-tar", fg = "#eba0ac" },
+  { mime = "application/x-7z-compressed", fg = "#eba0ac" },
+  { mime = "application/x-rar", fg = "#eba0ac" },
+
+  # 代码
+  { mime = "text/*", fg = "#cdd6f4" },
+  { mime = "application/json", fg = "#f9e2af" },
+  { mime = "*/javascript", fg = "#f9e2af" },
+  { mime = "*/typescript", fg = "#89b4fa" },
+  { mime = "*/python", fg = "#89dceb" },
+  { mime = "*/rust", fg = "#fab387" },
+  { mime = "*/go", fg = "#74c7ec" },
+
+  # 默认
+  { mime = "*", fg = "#cdd6f4" },
+  { mime = "*/", fg = "#89b4fa" },
+]
+
+# 文件名特殊样式（覆盖上面的类型规则）
+[icons]
+# 这是一个占位 — Yazi 26+ 已内置 Nerd Font 图标
+# 如需自定义图标，参考: https://github.com/sxyazi/yazi/blob/main/yazi-config/preset/icons.toml

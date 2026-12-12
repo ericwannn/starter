@@ -1,0 +1,117 @@
+# ==============================================================================
+# 字体
+# ==============================================================================
+# font-family: 终端字体，需要 Nerd Font 版本才能显示图标
+# font-size: 字号
+# font-thicken: 字体加粗渲染，macOS Retina 屏上更清晰
+# adjust-cell-height: 行间距，0 为默认紧凑，可调大（如 10%、20%）增加行距
+font-family = "Maple Mono NF"
+font-size = 13
+font-thicken = true
+adjust-cell-height = 0
+
+# ==============================================================================
+# 主题
+# ==============================================================================
+# ghostty +list-themes 可预览全部 300+ 内置主题
+# Catppuccin Mocha: 深紫色基调 (#1E1E2E)，与 starship/tmux/btop/lazygit 主题一致
+theme = "Catppuccin Mocha"
+
+# ==============================================================================
+# 窗口
+# ==============================================================================
+# window-padding-x/y: 内容与窗口边缘的内边距，文字不贴边
+# window-padding-color = extend: padding 区域使用终端 background 色，避免边缘色差
+# macos-titlebar-style: tabs 让标签页融入标题栏，更简洁
+# background-opacity: 背景透明度，1 = 完全不透明（全屏 TUI 推荐）
+# window-save-state: 退出后保留窗口状态（分屏、标签页、窗口大小位置），下次启动自动恢复
+window-padding-x = 12
+window-padding-y = 8
+window-padding-color = extend
+macos-titlebar-style = tabs
+background-opacity = 1
+window-save-state = always
+
+# ==============================================================================
+# 光标
+# ==============================================================================
+# cursor-style: bar 细竖线 | block 方块 | underline 下划线
+# cursor-style-blink: 光标是否闪烁
+cursor-style = bar
+cursor-style-blink = true
+
+# ==============================================================================
+# 交互
+# ==============================================================================
+# copy-on-select: 鼠标选中文本自动复制到剪贴板
+# confirm-close-surface: 关闭窗口时不弹确认框
+# mouse-hide-while-typing: 打字时自动隐藏鼠标光标
+# shell-integration: 启用 zsh shell 集成（支持命令跳转等功能）
+copy-on-select = clipboard
+confirm-close-surface = false
+mouse-hide-while-typing = true
+shell-integration = zsh
+
+# ==============================================================================
+# 性能 / 滚动
+# ==============================================================================
+# 滚动回看行数，配合 tmux 使用时也方便查看历史输出
+scrollback-limit = 100000
+
+# ==============================================================================
+# macOS Quick Terminal (Quake-style 下拉终端)
+# ==============================================================================
+# Ctrl+` 全局唤出下拉式终端，从屏幕顶部滑下
+# 自动隐藏：失焦时自动收起
+quick-terminal-position = top
+quick-terminal-screen = mouse
+quick-terminal-autohide = true
+quick-terminal-animation-duration = 0.15
+
+# ==============================================================================
+# 安全
+# ==============================================================================
+# 粘贴大段文本时弹出确认，避免被恶意网站粘贴危险命令
+clipboard-paste-protection = true
+clipboard-paste-bracketed-safe = true
+
+# ==============================================================================
+# 快捷键
+# ==============================================================================
+# 全局唤出 Quick Terminal（系统会要求授权 Accessibility 权限）
+keybind = global:ctrl+grave_accent=toggle_quick_terminal
+
+# 全局唤起/隐藏 Ghostty 主窗口（接管原 Tabby 的 Ctrl+Cmd+3，同上需要 Accessibility 权限）
+keybind = global:cmd+ctrl+3=toggle_visibility
+
+# 字体大小
+keybind = cmd+plus=increase_font_size:1
+keybind = cmd+minus=decrease_font_size:1
+keybind = cmd+zero=reset_font_size
+
+# 标签页
+keybind = cmd+t=new_tab
+keybind = cmd+w=close_surface
+keybind = cmd+shift+left=previous_tab
+keybind = cmd+shift+right=next_tab
+
+# 分屏
+keybind = cmd+d=new_split:right
+keybind = cmd+shift+d=new_split:down
+keybind = cmd+alt+left=goto_split:left
+keybind = cmd+alt+right=goto_split:right
+keybind = cmd+alt+up=goto_split:top
+keybind = cmd+alt+down=goto_split:bottom
+keybind = cmd+shift+e=equalize_splits
+keybind = cmd+shift+f=toggle_split_zoom
+
+# 重载配置（修改后无需重启 Ghostty）
+keybind = cmd+shift+comma=reload_config
+
+# ==============================================================================
+# 主机选择器（走 ~/bin/sshpick，主机列表来 ~/.ssh/config）
+# ==============================================================================
+# Cmd+Shift+S：自动输入 sshpick 并回车 → 弹出 fzf 列表 → 选中即连
+# 注意不是 Cmd+Shift+3：那是 macOS 截全屏，绑上会抢掉系统截图
+keybind = cmd+shift+s=text:sshpick\n
+

@@ -1,0 +1,81 @@
+# ==============================================================================
+# Lazygit 配置 - Catppuccin Mocha 主题 + 常用快捷键优化
+# 位置: ~/.config/lazygit/config.yml
+# ==============================================================================
+
+gui:
+  # 主题颜色 (Catppuccin Mocha)
+  theme:
+    activeBorderColor:
+      - "#89b4fa"
+      - "bold"
+    inactiveBorderColor:
+      - "#a6adc8"
+    optionsTextColor:
+      - "#89b4fa"
+    selectedLineBgColor:
+      - "#313244"
+    selectedRangeBgColor:
+      - "#313244"
+    cherryPickedCommitBgColor:
+      - "#45475a"
+    cherryPickedCommitFgColor:
+      - "#89b4fa"
+    unstagedChangesColor:
+      - "#f38ba8"
+    defaultFgColor:
+      - "#cdd6f4"
+  # UI 设置
+  showIcons: true
+  showFileTree: true
+  showRandomTip: false
+  showBottomLine: true
+  showCommandLog: true
+  showFileIcons: true
+  # 时间格式（相对时间，如 "2 hours ago"）
+  timeFormat: "2006-01-02 15:04"
+  shortTimeFormat: "15:04"
+  # 窗口大小
+  screenMode: "half"
+  # 分屏方向
+  sidePanelWidth: 0.333
+  expandFocusedSidePanel: false
+  mainPanelSplitMode: "flexible"
+  language: "auto"
+git:
+  diffRenderers:
+    - colorArg: always
+      command: delta --paging=never
+  # 自动 fetch
+  autoFetch: true
+  autoRefresh: true
+  # commit 命令
+  commit:
+    signOff: false
+  # 跳过 hook
+  skipHookPrefix: "WIP"
+  # pull 行为: merge | rebase
+  pull:
+    mode: "rebase"
+  # push 时自动设置 upstream
+  push:
+    autoPushTags: true
+  # merging
+  merging:
+    manualCommit: false
+    args: ""
+  # log
+  log:
+    order: "topo-order"
+    showGraph: "when-maximised"
+    showWholeGraph: false
+update:
+  method: prompt
+  days: 14
+# 启动时报告
+reporting: "off"
+confirmOnQuit: false
+quitOnTopLevelReturn: true
+disableStartupPopups: true
+notARepository: "skip"
+promptToReturnFromSubprocess: true

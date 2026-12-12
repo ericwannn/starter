@@ -1,0 +1,59 @@
+# ==============================================================================
+# Yazi 配置 - Catppuccin Mocha + 文件预览增强
+# 文档: https://yazi-rs.github.io/docs/configuration
+# ==============================================================================
+
+[manager]
+# 比例: 左侧文件列表 | 中间预览 | 右侧预览
+ratio = [1, 2, 3]
+# 排序: alphabetical | natural | mtime | btime | extension | random
+sort_by = "natural"
+sort_sensitive = false
+sort_reverse = false
+sort_dir_first = true
+# 是否显示隐藏文件 (. 开头)
+show_hidden = false
+show_symlink = true
+# 滚动步进
+scroll_offset = 5
+# 鼠标支持
+mouse_events = ["click", "scroll"]
+# 标题格式
+title_format = "Yazi: {cwd}"
+
+[preview]
+# 最大文件大小（字节），超过则不预览
+max_width = 1200
+max_height = 1800
+# 缓存
+cache_dir = ""
+image_filter = "triangle"
+image_quality = 75
+sixel_fraction = 15
+ueberzug_scale = 1
+ueberzug_offset = [0, 0, 0, 0]
+
+[opener]
+# 用系统默认程序打开
+edit = [
+  { run = '${EDITOR:-vi} "$@"', desc = "Edit", block = true, for = "unix" },
+]
+open = [
+  { run = 'open "$@"', desc = "Open", for = "macos" },
+]
+# 用 bat 预览
+preview = [
+  { run = 'bat --color=always --style=numbers "$1"', block = true, desc = "Bat preview", for = "unix" },
+]
+
+[open]
+# 默认规则: 文本 → bat, 图片 → 系统, 目录 → 进入
+rules = [
+  { name = "*/", use = ["edit", "open"] },
+  { mime = "text/*", use = ["edit"] },
+  { mime = "image/*", use = ["open"] },
+  { mime = "video/*", use = ["open"] },
+  { mime = "application/json", use = ["edit"] },
+  { mime = "*/javascript", use = ["edit"] },
+  { mime = "*", use = ["open"] },
+]

@@ -1,0 +1,49 @@
+# ==============================================================================
+# Atuin 配置 - SQLite 历史命令搜索
+# 文档: https://docs.atuin.sh/configuration/config/
+# ==============================================================================
+
+# 同步设置（默认不同步到云端，纯本地存储）
+sync_frequency = "0"
+auto_sync = false
+
+# 数据库地址
+db_path = "~/.local/share/atuin/history.db"
+
+# 搜索模式: fuzzy | prefix | fullframe
+search_mode = "fuzzy"
+
+# 搜索时的大小写: insensitive | sensitive | smart
+case_sensitive = false
+
+# Ctrl+R 的 UI 布局: compact | full
+search_mode_shell_up_key_binding = "prefix"
+
+# UI 风格: compact | full
+style = "compact"
+
+# 自动去重
+inline_height = 20
+
+# 显示命令执行时间
+show_preview = true
+
+# 历史过滤：不记录这些命令
+history_filter = [
+  "^ls$",
+  "^cd $",
+  "^pwd$",
+  "^exit$",
+  "^clear$",
+  "^clr$",
+]
+
+# 搜索过滤：默认隐藏 secrets（命令前有空格的不记录，已由 zsh 处理）
+secrets_search = true
+
+# 上箭头行为：仅当前目录的同前缀历史（与 zsh 默认不同，但更精确）
+# 这会让 ↑ 在当前目录下更智能
+enter_accept = true
+
+# 命令预览的最大行数
+max_preview_height = 4
