@@ -184,3 +184,8 @@ if [ -r "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.
 elif [ -r "$HOME/.zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]; then
   source "$HOME/.zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 fi
+
+# Akari zsh-syntax-highlighting 主题（必须在 zsh-syntax-highlighting 之后加载；可通过 AKARI_VARIANT=dawn 切换浅色）
+_starter_zsh_dir="${${(%):-%x}:A:h}"
+[ -r "$_starter_zsh_dir/themes/akari-zsh.plugin.zsh" ] && source "$_starter_zsh_dir/themes/akari-zsh.plugin.zsh"
+unset _starter_zsh_dir

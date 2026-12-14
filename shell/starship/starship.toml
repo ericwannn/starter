@@ -1,37 +1,31 @@
 # ==============================================================================
-# Starship Jetpack 预设（合并本地偏好：完整路径 + 仅虚拟环境/uv 显示 Python）
+# Starship — HyDE Prompt (适配 Akari Night/Dawn 配色)
+# 来源: https://github.com/Maroc02/awesome-starship-prompts (HyDE)
+# 定制:
+#   1. 接入 Akari 调色板 (默认 akari-night，可一键切换 akari-dawn)
+#   2. 左侧自动识别系统图标 ($os: macOS / Rocky / Linux 等)，SSH 时自动显示主机名
+#   3. 目录显示完整路径不截断 (truncation_length = 0)
+#   4. Python 仅在激活虚拟环境 (VIRTUAL_ENV / UV_PROJECT_ENVIRONMENT) 时显示
 # ==============================================================================
-# version: 1.0.0
 "$schema" = 'https://starship.rs/config-schema.json'
 
-add_newline = true
-continuation_prompt = "[▸▹ ](dimmed white)"
+palette = 'akari-night' # 可切换为 'akari-dawn'
+add_newline = false
+continuation_prompt = '▶▶ '
 
-format = """($nix_shell$container$fill$git_metrics\n)$cmd_duration\
+format = """\
+$os\
 $hostname\
-$localip\
-$shlvl\
-$shell\
-$env_var\
-$jobs\
-$sudo\
-$username\
+$directory\
+$git_branch$git_commit$git_state$git_status \
 $character"""
 
-right_format = """
+right_format = """\
 $singularity\
 $kubernetes\
-$directory\
 $vcsh\
-$fossil_branch\
-$git_branch\
-$git_commit\
-$git_state\
-$git_status\
 $hg_branch\
 $pijul_channel\
-$docker_context\
-$package\
 $c\
 $cpp\
 $cmake\
@@ -44,7 +38,6 @@ $elixir\
 $elm\
 $erlang\
 $fennel\
-$fortran\
 $golang\
 $guix_shell\
 $haskell\
@@ -55,7 +48,6 @@ $julia\
 $kotlin\
 $gradle\
 $lua\
-$maven\
 $nim\
 $nodejs\
 $bun\
@@ -77,7 +69,6 @@ $swift\
 $terraform\
 $vlang\
 $vagrant\
-$xmake\
 $zig\
 $buf\
 $conda\
@@ -89,290 +80,436 @@ $aws\
 $gcloud\
 $openstack\
 $azure\
-$scaleway\
 $crystal\
 $custom\
+$cmd_duration\
 $status\
-$os\
-$battery\
 $time"""
 
-[fill]
-symbol = ' '
+# ------------------------------------------------------------------------------
+# 核心左侧模块 (OS / SSH 主机名 / 完整目录 / Git / 提示符)
+# ------------------------------------------------------------------------------
+[os]
+disabled = false
+style = "bold accent"
+format = "[$symbol ]($style)"
 
-[character]
-format = "$symbol "
-success_symbol = "[◎](bold italic bright-yellow)"
-error_symbol = "[○](italic purple)"
-vimcmd_symbol = "[■](italic dimmed green)"
-# not supported in zsh
-vimcmd_replace_one_symbol = "◌"
-vimcmd_replace_symbol = "□"
-vimcmd_visual_symbol = "▼"
+[os.symbols]
+Macos = ""
+RockyLinux = ""
+CentOS = ""
+RedHatEnterprise = "󱄛"
+Fedora = ""
+Ubuntu = ""
+Debian = ""
+Arch = "󰣇"
+Alpine = ""
+NixOS = ""
+Linux = ""
+Windows = "󰍲"
+Unknown = ""
 
-[env_var.VIMSHELL]
-format = "[$env_value]($style)"
-style = 'green italic'
-
-[sudo]
-format = "[$symbol]($style)"
-style = "bold italic bright-purple"
-symbol = "⋈┈"
+[hostname]
+ssh_only = true
+format = "[$hostname ](bold accent-secondary)"
 disabled = false
 
-[username]
-style_user = "bright-yellow bold italic"
-style_root = "purple bold italic"
-format = "[⭘ $user]($style) "
-disabled = false
-show_always = false
-
-# 合并偏好：显示完整路径（不截断）
 [directory]
-home_symbol = "⌂"
+disabled = false
 truncation_length = 0
 truncate_to_repo = false
-truncation_symbol = "□ "
-read_only = " ◈"
-use_os_path_sep = true
-style = "italic blue"
-format = '[$path]($style)[$read_only]($read_only_style)'
-repo_root_style = 'bold blue'
-repo_root_format = '[$before_root_path]($before_repo_root_style)[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style) [△](bold bright-blue)'
+format = "[$path](bold bright-cyan)[$read_only]($read_only_style)"
+read_only = " 󰌾"
+read_only_style = "error"
 
+[git_branch]
+format = " [  $branch(:$remote_branch)](fg:muted)"
+
+[git_status]
+ahead = '⇡${count}'
+behind = '⇣${count}'
+diverged = '⇕⇡${ahead_count}⇣${behind_count}'
+format = '( [[  $all_status$ahead_behind ](fg:accent-secondary)]($style))'
+style = "bg:surface"
+
+[character]
+success_symbol = "[❯](bold accent)"
+error_symbol = "[❯](bold error)"
+vimcmd_symbol = "[❮](bold green)"
+
+# ------------------------------------------------------------------------------
+# 右侧状态与环境模块 (HyDE 风格)
+# ------------------------------------------------------------------------------
 [cmd_duration]
-format = "[◄ $duration ](italic white)"
-
-[jobs]
-format = "[$symbol$number]($style) "
-style = "white"
-symbol = "[▶](blue italic)"
-
-[localip]
-ssh_only = true
-format = " ◯[$localipv4](bold magenta)"
-disabled = false
+min_time = 2000
+format = "[ 󱎫 $duration](fg:accent-secondary)"
 
 [time]
 disabled = false
-format = "[ $time]($style)"
+format = '[[  $time ](fg:muted)]($style)'
 time_format = "%R"
-utc_time_offset = "local"
-style = "italic dimmed white"
 
-[battery]
-format = "[ $percentage $symbol]($style)"
-full_symbol = "█"
-charging_symbol = "[↑](italic bold green)"
-discharging_symbol = "↓"
-unknown_symbol = "░"
-empty_symbol = "▃"
-paused_symbol = "‖"
-
-[[battery.display]]
-threshold = 20
-style = "italic bold red"
-
-[[battery.display]]
-threshold = 60
-style = "italic dimmed bright-purple"
-
-[[battery.display]]
-threshold = 70
-style = "italic dimmed yellow"
-
-[git_branch]
-format = " [$branch(:$remote_branch)]($style)"
-symbol = "[△](bold italic bright-blue)"
-style = "italic bright-blue"
-truncation_symbol = "⋯"
-truncation_length = 11
-ignore_branches = ["main", "master"]
-only_attached = true
-
-[git_metrics]
-format = '([▴$added]($added_style))([▿$deleted]($deleted_style))'
-added_style = 'italic dimmed green'
-deleted_style = 'italic dimmed red'
-ignore_submodules = true
-disabled = false
-
-[git_status]
-style = "bold italic bright-blue"
-format = "([⎪$ahead_behind$staged$modified$untracked$renamed$deleted$conflicted$stashed⎥]($style))"
-conflicted = "[◪◦](italic bright-magenta)"
-ahead = "[▴│[${count}](bold white)│](italic green)"
-behind = "[▿│[${count}](bold white)│](italic red)"
-diverged = "[◇ ▴┤[${ahead_count}](regular white)│▿┤[${behind_count}](regular white)│](italic bright-magenta)"
-untracked = "[◌◦](italic bright-yellow)"
-stashed = "[◃◈](italic white)"
-modified = "[●◦](italic yellow)"
-staged = "[▪┤[$count](bold white)│](italic bright-cyan)"
-renamed = "[◎◦](italic bright-blue)"
-deleted = "[✕](italic red)"
-
-[deno]
-format = " [deno](italic) [∫ $version](green bold)"
-version_format = "${raw}"
-
-[lua]
-format = " [lua](italic) [${symbol}${version}]($style)"
-version_format = "${raw}"
-symbol = "⨀ "
-style = "bold bright-yellow"
-
-[nodejs]
-format = " [node](italic) [◫ ($version)](bold bright-green)"
-version_format = "${raw}"
-detect_files = ["package-lock.json", "yarn.lock"]
-detect_folders = ["node_modules"]
-detect_extensions = []
-
-[bun]
-format = " [bun](italic) [◫ ($version)](bold bright-green)"
-version_format = "${raw}"
-
-# 合并偏好：仅在激活虚拟环境（含 uv）时显示
+# 仅在激活虚拟环境（含 uv）时显示 Python
 [python]
-format = ' [py](italic) [${symbol}${version}( \($virtualenv\))]($style)'
-symbol = "[⌉](bold bright-blue)⌊ "
-version_format = "${raw}"
+format = " [${symbol}${version}( \\($virtualenv\\))]($style)"
 style = "bold bright-yellow"
+symbol = "[ ](bold bright-blue)"
+version_format = "${raw}"
 detect_extensions = []
 detect_files = []
 detect_folders = []
 detect_env_vars = ["VIRTUAL_ENV", "UV_PROJECT_ENVIRONMENT"]
 
-[ruby]
-format = " [rb](italic) [${symbol}${version}]($style)"
-symbol = "◆ "
+[nodejs]
+detect_extensions = []
+detect_files = ["package-lock.json", "yarn.lock"]
+detect_folders = ["node_modules"]
+format = " [󰎙 ](bold bright-green)"
 version_format = "${raw}"
+
+[bun]
+format = " [bun](italic) [󰎙 ($version)](bold bright-green)"
+version_format = "${raw}"
+
+[deno]
+format = " [deno](italic) [ ](green bold)"
+version_format = "${raw}"
+
+[lua]
+format = " [lua](italic) [${symbol}]($style)"
+style = "bold bright-yellow"
+symbol = "⨀ "
+version_format = "${raw}"
+
+[ruby]
+format = " [rb](italic) [${symbol}]($style)"
 style = "bold red"
+symbol = " "
+version_format = "${raw}"
 
 [rust]
-format = " [rs](italic) [$symbol$version]($style)"
-symbol = "⊃ "
-version_format = "${raw}"
-style = "bold red"
-
-[package]
-format = " [pkg](italic dimmed) [$symbol$version]($style)"
-version_format = "${raw}"
-symbol = "◨ "
-style = "dimmed yellow italic bold"
+style = "bold bright-red"
+format = " [rs](italic) [$symbol]($style)"
+symbol = " "
 
 [swift]
-format = " [sw](italic) [${symbol}${version}]($style)"
-symbol = "◁ "
+format = " [sw](italic) [${symbol}]($style)"
 style = "bold bright-red"
+symbol = " "
 version_format = "${raw}"
 
 [aws]
 disabled = true
 format = " [aws](italic) [$symbol $profile $region]($style)"
 style = "bold blue"
-symbol = "▲ "
-
-[scaleway]
-format = " [scw](italic) [$symbol $profile $zone]($style)"
-style = "bold purple"
-symbol = "☁ "
+symbol = " "
 
 [buf]
+style = "bold bright-red"
+format = " [buf](italic) [$symbol $buf_version]($style)"
 symbol = "■ "
-format = " [buf](italic) [$symbol $version $buf_version]($style)"
 
 [c]
+style = "bold bright-cyan"
+format = " [$symbol(-$name)]($style)"
 symbol = "ℂ "
-format = " [$symbol($version(-$name))]($style)"
 
 [cpp]
-symbol = "ℂ "
-format = " [$symbol($version(-$name))]($style)"
+style = "bold bright-cyan"
+format = " [cpp](italic) [$symbol]($style)"
+symbol = " "
 
-[conda]
-symbol = "◯ "
-format = " conda [$symbol$environment]($style)"
+[kotlin]
+format = " [kotlin](italic) [$symbol]($style)"
+style = "bold bright-red"
+symbol = " "
+
+[ocaml]
+format = " [ocaml](italic) [$symbol]($style)"
+style = "bold bright-yellow"
+symbol = " "
+
+[perl]
+format = " [perl](italic) [$symbol]($style)"
+style = "bold bright-cyan"
+symbol = " "
+
+[php]
+format = " [php](italic) [$symbol]($style)"
+style = "bold bright-red"
+symbol = " "
 
 [pixi]
-symbol = "■ "
-format = " pixi [$symbol$version ($environment )]($style)"
+format = " [pixi](italic) [$symbol]($style)"
+style = "bold bright-yellow"
+symbol = "pixi "
+
+[rlang]
+format = " [rlang](italic) [$symbol]($style)"
+style = "bold bright-cyan"
+symbol = " "
+
+[meson]
+format = " [meson](italic) [$symbol]($style)"
+style = "bold bright-red"
+symbol = "meson "
+
+[conda]
+style = "bold bright-red"
+format = " conda [$symbol$environment]($style)"
+symbol = "◯ "
 
 [dart]
-symbol = "◁◅ "
-format = " dart [$symbol($version )]($style)"
-
-[docker_context]
-symbol = "◧ "
-format = " docker [$symbol$context]($style)"
+style = "bold bright-cyan"
+format = " dart [$symbol]($style)"
+symbol = " "
 
 [elixir]
-symbol = "△ "
-format = " exs [$symbol $version OTP $otp_version ]($style)"
+style = "bold bright-yellow"
+format = " exs [$symbol OTP $otp_version ]($style)"
+symbol = " "
 
 [elm]
+style = "bold bright-red"
+format = " elm [$symbol]($style)"
 symbol = "◩ "
-format = " elm [$symbol($version )]($style)"
 
 [golang]
+style = "bold bright-blue"
+format = " go [$symbol]($style)"
 symbol = "∩ "
-format = " go [$symbol($version )]($style)"
 
 [haskell]
+style = "bold bright-yellow"
+format = " hs [$symbol]($style)"
 symbol = "❯λ "
-format = " hs [$symbol($version )]($style)"
 
 [java]
-symbol = "∪ "
-format = " java [${symbol}(${version} )]($style)"
-
-[jj_bookmark]
-format = " [$symbol$bookmark(@$remote)$diverged( \\(+$overflow_count others\\))]($style)"
-symbol = "[△](bold italic bright-blue)"
-style = "italic bright-blue"
-truncation_symbol = "⋯"
-truncation_length = 11
-ignore_names = ["main", "master"]
-
-[jj_metrics]
-format = '([▴$added]($added_style))([▿$deleted]($deleted_style))'
-added_style = 'italic dimmed green'
-deleted_style = 'italic dimmed red'
-
-[jj_status]
-format = "([⎪$all⎥]($style))"
-style = "bold italic bright-blue"
-conflicted = "[◪◦](italic bright-magenta)"
-description_empty = "[◌◦](italic bright-magenta)"
-description_present = "[●◦](italic bright-magenta)"
-hidden = "[◌◦](italic bright-magenta)"
-immutable = "[◆◦](italic bright-magenta)"
-added = "[▪](italic bright-cyan)"
-copied = "[◃◈](italic white)"
-deleted = "[✕](italic red)"
-modified = "[●◦](italic yellow)"
-renamed = "[◎◦](italic bright-blue)"
+style = "bold bright-red"
+format = " java [${symbol}]($style)"
+symbol = " "
 
 [julia]
+style = "bold bright-cyan"
+format = " jl [$symbol]($style)"
 symbol = "◎ "
-format = " jl [$symbol($version )]($style)"
 
 [memory_usage]
-symbol = "▪▫▪ "
+style = "bold bright-cyan"
 format = " mem [${ram}( ${swap})]($style)"
+symbol = "▪▫▪ "
 
 [nim]
+style = "bold bright-yellow"
+format = " nim [$symbol]($style)"
 symbol = "▴▲▴ "
-format = " nim [$symbol($version )]($style)"
 
 [nix_shell]
-style = 'bold italic dimmed blue'
-symbol = '✶'
 format = '[$symbol nix⎪$state⎪]($style) [$name](italic dimmed white)'
 impure_msg = '[⌽](bold dimmed red)'
 pure_msg = '[⌾](bold dimmed green)'
+style = 'bold italic dimmed blue'
+symbol = ' '
 unknown_msg = '[◌](bold dimmed yellow)'
 
 [spack]
-symbol = "◇ "
+style = "bold bright-yellow"
 format = " spack [$symbol$environment]($style)"
+symbol = "◇ "
+
+[zig]
+style = "bold bright-yellow"
+format = " zig [$symbol]($style)"
+symbol = " "
+
+[scala]
+style = "bold bright-red"
+format = " scala [$symbol]($style)"
+symbol = " "
+
+[singularity]
+style = "bold bright-yellow"
+format = " [singularity](italic) [$symbol]($style)"
+symbol = "singularity "
+
+[kubernetes]
+style = "bold bright-cyan"
+format = " [kubernetes](italic) [$symbol]($style)"
+symbol = " "
+
+[vcsh]
+style = "bold bright-red"
+format = " [vcsh](italic) [$symbol]($style)"
+symbol = "vcsh "
+
+[cobol]
+style = "bold bright-yellow"
+format = " [cobol](italic) [$symbol]($style)"
+symbol = "cobol "
+
+[daml]
+style = "bold bright-cyan"
+format = " [daml](italic) [$symbol]($style)"
+symbol = "daml "
+
+[dotnet]
+style = "bold bright-red"
+format = " [dotnet](italic) [$symbol]($style)"
+symbol = ".NET "
+
+[erlang]
+style = "bold bright-yellow"
+format = " [erlang](italic) [$symbol]($style)"
+symbol = " "
+
+[fennel]
+style = "bold bright-cyan"
+format = " [fennel](italic) [$symbol]($style)"
+symbol = " "
+
+[haxe]
+style = "bold bright-red"
+format = " [haxe](italic) [$symbol]($style)"
+symbol = " "
+
+[helm]
+style = "bold bright-yellow"
+format = " [helm](italic) [$symbol]($style)"
+symbol = "helm "
+
+[opa]
+style = "bold bright-cyan"
+format = " [opa](italic) [$symbol]($style)"
+symbol = "opa "
+
+[pulumi]
+format = " [pulumi](italic) [$symbol]($style)"
+style = "bold bright-red"
+symbol = "pulumi "
+
+[purescript]
+format = " [purescript](italic) [$symbol]($style)"
+style = "bold bright-yellow"
+symbol = " "
+
+[raku]
+format = " [raku](italic) [$symbol]($style)"
+style = "bold bright-cyan"
+symbol = "raku "
+
+[red]
+format = " [red](italic) [$symbol]($style)"
+style = "bold bright-red"
+symbol = "red "
+
+[solidity]
+format = " [solidity](italic) [$symbol]($style)"
+style = "bold bright-yellow"
+symbol = " "
+
+[terraform]
+format = " [terraform](italic) [$symbol]($style)"
+style = "bold bright-cyan"
+symbol = "terraform "
+
+[vlang]
+format = " [vlang](italic) [$symbol]($style)"
+style = "bold bright-red"
+symbol = "vlang "
+
+[vagrant]
+format = " [vagrant](italic) [$symbol]($style)"
+style = "bold bright-yellow"
+symbol = "vagrant "
+
+[gcloud]
+format = " [gcloud](italic) [$symbol]($style)"
+style = "bold bright-cyan"
+symbol = "gcloud "
+
+[openstack]
+format = " [openstack](italic) [$symbol]($style)"
+style = "bold bright-red"
+symbol = "openstack "
+
+[azure]
+format = " [azure](italic) [$symbol]($style)"
+style = "bold bright-yellow"
+symbol = " "
+
+[crystal]
+format = " [crystal](italic) [$symbol]($style)"
+style = "bold bright-cyan"
+symbol = " "
+
+# ==============================================================================
+# Akari Theme Palettes (akari-night / akari-dawn)
+# https://github.com/cappyzawa/akari-theme
+# ==============================================================================
+[palettes.akari-night]
+# Standard ANSI colors
+black = '#1E1C19'
+red = '#D25046'
+green = '#7FAF6A'
+yellow = '#D4A05A'
+blue = '#7A8FA2'
+purple = '#8E7BA0'
+cyan = '#6F8F8A'
+white = '#E6DED3'
+
+# Bright variants
+bright-black = '#716A5F'
+bright-red = '#DE7F77'
+bright-green = '#A1C492'
+bright-yellow = '#E4C397'
+bright-blue = '#A7B5C1'
+bright-purple = '#B4A7C0'
+bright-cyan = '#9AB1AD'
+bright-white = '#EFEAE3'
+
+# Theme roles (use in your modules: fg:accent, bg:surface, etc.)
+accent = '#E26A3B'
+accent-secondary = '#D4A05A'
+on-accent = '#25231F'
+surface = '#323333'
+border = '#3F4346'
+muted = '#9BABB9'
+info = '#7A8FA2'
+hint = '#9BABB9'
+success = '#7FAF6A'
+warning = '#E26A3B'
+error = '#D25046'
+
+[palettes.akari-dawn]
+# Standard ANSI colors
+black = '#1A1816'
+red = '#6A2828'
+green = '#3A5830'
+yellow = '#B07840'
+blue = '#304050'
+purple = '#806080'
+cyan = '#305858'
+white = '#E4DED6'
+
+# Bright variants
+bright-black = '#514B45'
+bright-red = '#3E1717'
+bright-green = '#20301A'
+bright-yellow = '#78522C'
+bright-blue = '#131A20'
+bright-purple = '#543F54'
+bright-cyan = '#152727'
+bright-white = '#D0C5B7'
+
+# Theme roles (use in your modules: fg:accent, bg:surface, etc.)
+accent = '#8A4530'
+accent-secondary = '#B07840'
+on-accent = '#E4DED6'
+surface = '#CFC4B6'
+border = '#CABEAE'
+muted = '#222D38'
+info = '#304050'
+hint = '#222D38'
+success = '#3A5830'
+warning = '#8A4530'
+error = '#6A2828'

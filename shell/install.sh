@@ -48,15 +48,25 @@ has_cmd(){ command -v "$1" &> /dev/null; }
 DEPLOY_ITEMS=(
   "starship/starship.toml:.config/starship.toml"
   "tmux/tmux.conf:.config/tmux/tmux.conf"
+  "tmux/akari.tmux:.config/tmux/akari.tmux"
+  "tmux/akari-night.conf:.config/tmux/akari-night.conf"
+  "tmux/akari-dawn.conf:.config/tmux/akari-dawn.conf"
   "atuin/config.toml:.config/atuin/config.toml"
   "yazi/init.toml:.config/yazi/init.toml"
   "yazi/keymap.toml:.config/yazi/keymap.toml"
   "yazi/theme.toml:.config/yazi/theme.toml"
   "btop/btop.conf:.config/btop/btop.conf"
   "lazygit/config.yml:.config/lazygit/config.yml"
+  "lazygit/themes/akari-night.yml:.config/lazygit/themes/akari-night.yml"
+  "lazygit/themes/akari-dawn.yml:.config/lazygit/themes/akari-dawn.yml"
 )
 if [ "$OS_NAME" = "Darwin" ]; then
-  DEPLOY_ITEMS=("ghostty/config:.config/ghostty/config" "${DEPLOY_ITEMS[@]}")
+  DEPLOY_ITEMS=(
+    "ghostty/config:.config/ghostty/config"
+    "ghostty/themes/akari-night:.config/ghostty/themes/akari-night"
+    "ghostty/themes/akari-dawn:.config/ghostty/themes/akari-dawn"
+    "${DEPLOY_ITEMS[@]}"
+  )
 fi
 
 parse_args() {

@@ -13,9 +13,9 @@ adjust-cell-height = 0
 # ==============================================================================
 # 主题
 # ==============================================================================
-# ghostty +list-themes 可预览全部 300+ 内置主题
-# Catppuccin Mocha: 深紫色基调 (#1E1E2E)，与 starship/tmux/btop/lazygit 主题一致
-theme = "Catppuccin Mocha"
+# 自定义主题位于 ~/.config/ghostty/themes/（akari-night / akari-dawn）
+# Akari Night: 暖灰灯笼色调 (#25231F)，与 starship/tmux/lazygit 主题一致
+theme = akari-night
 
 # ==============================================================================
 # 窗口
