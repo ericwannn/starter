@@ -50,7 +50,7 @@ setup_status_left() {
   fi
 
   # Icon changes on prefix, icon and session name have surface background
-  tmux set-option -g status-left "#[bg=${surface}#,fg=${accent}] #{?client_prefix,${icon_prefix},${icon_normal}} #[fg=${fg}#,bold]#S #[bg=${bg}#,nobold] "
+  tmux set-option -g status-left "#[bg=${surface},fg=${accent}] #{?client_prefix,${icon_prefix},${icon_normal}} #[fg=${fg},bold]#S #[bg=${bg},nobold] "
 }
 
 main() {

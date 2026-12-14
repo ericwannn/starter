@@ -67,6 +67,12 @@ if [ "$OS_NAME" = "Darwin" ]; then
     "ghostty/themes/akari-dawn:.config/ghostty/themes/akari-dawn"
     "${DEPLOY_ITEMS[@]}"
   )
+else
+  # Linux (如 Rocky 8 自带 tmux 2.7) 默认仅读取 ~/.tmux.conf，补一条软链兼容 2.x/3.x
+  DEPLOY_ITEMS=(
+    "tmux/tmux.conf:.tmux.conf"
+    "${DEPLOY_ITEMS[@]}"
+  )
 fi
 
 parse_args() {
