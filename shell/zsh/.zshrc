@@ -42,6 +42,7 @@ setopt inc_append_history
 # ------------------------------------------------------------------------------
 [ -d "$HOMEBREW_PREFIX/share/zsh-completions" ] && fpath=("$HOMEBREW_PREFIX/share/zsh-completions" $fpath)
 [ -d "$HOMEBREW_PREFIX/share/zsh/site-functions" ] && fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" $fpath)
+[ -d "$HOME/.zsh/plugins/zsh-completions/src" ] && fpath=("$HOME/.zsh/plugins/zsh-completions/src" $fpath)
 [ -d "$HOME/.docker/completions" ] && fpath=("$HOME/.docker/completions" $fpath)
 
 autoload -Uz compinit && compinit -u
@@ -62,7 +63,7 @@ if command -v atuin >/dev/null 2>&1; then
 fi
 
 if command -v fzf >/dev/null 2>&1; then
-  source <(fzf --zsh)
+  fzf --zsh >/dev/null 2>&1 && source <(fzf --zsh)
   export FZF_DEFAULT_OPTS="--height 40% --layout=reverse --border \
 --color=fg:#cdd6f4,bg:#1e1e2e,hl:#f38ba8 \
 --color=fg+:#cdd6f4,bg+:#313244,hl+:#f38ba8 \
@@ -103,10 +104,13 @@ if command -v tmux >/dev/null 2>&1; then
 fi
 
 # ------------------------------------------------------------------------------
-# Zsh 插件（Homebrew 安装；syntax-highlighting 必须放在最后）
+# Zsh 插件（优先 Homebrew，其次 ~/.zsh/plugins；syntax-highlighting 必须放在最后）
 # ------------------------------------------------------------------------------
 if [ -r "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]; then
   source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
+  bindkey '^F' autosuggest-accept
+elif [ -r "$HOME/.zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh" ]; then
+  source "$HOME/.zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh"
   bindkey '^F' autosuggest-accept
 fi
 
@@ -122,10 +126,14 @@ if command -v eza >/dev/null 2>&1; then
   alias ll="eza -l --icons --sort=name --group-directories-first"
   alias la="eza -la --icons --sort=name --group-directories-first"
   alias lt="eza --tree --icons --level=2"
-else
+elif [[ "$OSTYPE" == darwin* ]]; then
   alias ls="ls -G"
   alias ll="ls -alFh"
   alias la="ls -A"
+else
+  alias ls="ls --color=auto"
+  alias ll="ls -alFh --color=auto"
+  alias la="ls -A --color=auto"
 fi
 
 if command -v bat >/dev/null 2>&1; then
@@ -151,9 +159,11 @@ alias du="du -h"
 alias cls="clear"
 
 # macOS 常用工具
-alias showfiles="defaults write com.apple.finder AppleShowAllFiles -bool true && killall Finder"
-alias hidefiles="defaults write com.apple.finder AppleShowAllFiles -bool false && killall Finder"
-alias flushdns="sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder"
+if [[ "$OSTYPE" == darwin* ]]; then
+  alias showfiles="defaults write com.apple.finder AppleShowAllFiles -bool true && killall Finder"
+  alias hidefiles="defaults write com.apple.finder AppleShowAllFiles -bool false && killall Finder"
+  alias flushdns="sudo dscacheutil -flushcache && sudo killall -HUP mDNSResponder"
+fi
 
 # Git 快捷别名
 alias gs="git status -sb"
@@ -171,4 +181,6 @@ alias reload="source ~/.zshrc && echo 'zsh reloaded'"
 # 官方建议 zsh-syntax-highlighting 作为最后一个加载的插件
 if [ -r "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]; then
   source "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
+elif [ -r "$HOME/.zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]; then
+  source "$HOME/.zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 fi

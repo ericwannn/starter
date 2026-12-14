@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# starter/shell — macOS 终端与 Shell 环境一键安装脚本
+# starter/shell — macOS / Linux 终端与 Shell 环境一键安装脚本
 #
 # 用法:
 #   ./install.sh              # 交互式安装（检查依赖 + 备份 + symlink + 更新 ~/.zshrc）
 #   ./install.sh --force      # 跳过交互确认
-#   ./install.sh --no-brew    # 跳过 Homebrew 依赖安装，仅部署配置与 ~/.zshrc
+#   ./install.sh --no-brew    # 跳过依赖安装，仅部署配置与 ~/.zshrc
 #   ./install.sh --uninstall  # 移除 symlink 与 ~/.zshrc 标记块，并可恢复最近一次备份
 #   ./install.sh --help       # 显示帮助
 # ==============================================================================
@@ -16,6 +16,8 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
 BACKUP_DIR="$HOME/.config-backup/$(date +%Y%m%d_%H%M%S)"
 ZSHRC_MARKER_BEGIN="# >>> starter-shell >>>"
 ZSHRC_MARKER_END="# <<< starter-shell <<<"
+OS_NAME="$(uname -s)"
+ARCH_NAME="$(uname -m)"
 
 if [ -t 1 ]; then
   c_reset=$'\033[0m'
@@ -44,7 +46,6 @@ has_cmd(){ command -v "$1" &> /dev/null; }
 
 # 映射表：仓库相对路径 -> $HOME 下相对路径
 DEPLOY_ITEMS=(
-  "ghostty/config:.config/ghostty/config"
   "starship/starship.toml:.config/starship.toml"
   "tmux/tmux.conf:.config/tmux/tmux.conf"
   "atuin/config.toml:.config/atuin/config.toml"
@@ -54,20 +55,23 @@ DEPLOY_ITEMS=(
   "btop/btop.conf:.config/btop/btop.conf"
   "lazygit/config.yml:.config/lazygit/config.yml"
 )
+if [ "$OS_NAME" = "Darwin" ]; then
+  DEPLOY_ITEMS=("ghostty/config:.config/ghostty/config" "${DEPLOY_ITEMS[@]}")
+fi
 
 parse_args() {
   for arg in "$@"; do
     case "$arg" in
       --force|-f)   FORCE=true ;;
-      --no-brew)    NO_BREW=true ;;
+      --no-brew|--no-deps) NO_BREW=true ;;
       --uninstall)  UNINSTALL=true ;;
       --help|-h)
         cat <<EOF
 用法: $0 [--force] [--no-brew] [--uninstall] [--help]
-  --force, -f   跳过所有交互确认
-  --no-brew     跳过 Homebrew 依赖安装，仅部署配置
-  --uninstall   移除软链接与 ~/.zshrc 加载块，并恢复最近一次备份
-  --help, -h    显示帮助
+  --force, -f          跳过所有交互确认
+  --no-brew, --no-deps 跳过依赖安装，仅部署配置
+  --uninstall          移除软链接与 ~/.zshrc 加载块，并恢复最近一次备份
+  --help, -h           显示帮助
 EOF
         exit 0 ;;
       *) die "未知参数: $arg" ;;
@@ -173,13 +177,19 @@ do_uninstall() {
 preflight_checks() {
   header "前置检查"
 
-  if [[ "$(uname)" != "Darwin" ]]; then
-    die "本脚本仅支持 macOS（当前系统: $(uname)）"
+  if [ "$OS_NAME" != "Darwin" ] && [ "$OS_NAME" != "Linux" ]; then
+    die "本脚本仅支持 macOS 或 Linux（当前系统: $OS_NAME）"
   fi
 
   if ! $NO_BREW; then
-    has_cmd brew || die "未检测到 Homebrew，请先安装: https://brew.sh（或传入 --no-brew 跳过）"
-    ok "Homebrew: $(brew --version | head -1)"
+    if [ "$OS_NAME" = "Darwin" ]; then
+      has_cmd brew || die "未检测到 Homebrew，请先安装: https://brew.sh（或传入 --no-brew 跳过）"
+      ok "Homebrew: $(brew --version | head -1)"
+    else
+      has_cmd curl || die "Linux 安装依赖需要 curl"
+      has_cmd git || die "Linux 安装插件需要 git"
+      ok "Linux ($ARCH_NAME): curl / git 就绪"
+    fi
   fi
 
   [ -f "$SCRIPT_DIR/zsh/.zshrc" ] || die "未找到 $SCRIPT_DIR/zsh/.zshrc，请在 shell 目录完整结构下运行。"
@@ -247,6 +257,141 @@ install_brew_deps() {
   fi
 }
 
+gh_latest_tag() {
+  local repo="$1"
+  local url
+  url="$(curl -fsSL -o /dev/null -w '%{url_effective}' "https://github.com/${repo}/releases/latest")"
+  basename "$url"
+}
+
+install_linux_tar_bin() {
+  local cmd_name="$1" url="$2" bin_name="${3:-$1}"
+  local target_dir="$HOME/.local/bin"
+  if has_cmd "$cmd_name" || [ -x "$target_dir/$cmd_name" ]; then
+    ok "$cmd_name 已安装"
+    return 0
+  fi
+  info "安装 $cmd_name → $target_dir"
+  local tmp
+  tmp="$(mktemp -d)"
+  if curl -fsSL "$url" -o "$tmp/pkg.tar.gz" && tar -xzf "$tmp/pkg.tar.gz" -C "$tmp"; then
+    local found
+    found="$(find "$tmp" -type f -name "$bin_name" | head -n 1 || true)"
+    if [ -n "$found" ]; then
+      mkdir -p "$target_dir"
+      cp "$found" "$target_dir/$cmd_name"
+      chmod +x "$target_dir/$cmd_name"
+      ok "$cmd_name 安装成功"
+    else
+      warn "$cmd_name 压缩包中未找到 $bin_name，跳过"
+    fi
+  else
+    warn "$cmd_name 下载或解压失败: $url"
+  fi
+  rm -rf "$tmp"
+}
+
+install_linux_zip_bin() {
+  local cmd_name="$1" url="$2" bin_name="${3:-$1}"
+  local target_dir="$HOME/.local/bin"
+  if has_cmd "$cmd_name" || [ -x "$target_dir/$cmd_name" ]; then
+    ok "$cmd_name 已安装"
+    return 0
+  fi
+  if ! has_cmd unzip; then
+    warn "缺少 unzip，跳过 $cmd_name"
+    return 0
+  fi
+  info "安装 $cmd_name → $target_dir"
+  local tmp
+  tmp="$(mktemp -d)"
+  if curl -fsSL "$url" -o "$tmp/pkg.zip" && unzip -q "$tmp/pkg.zip" -d "$tmp"; then
+    local found
+    found="$(find "$tmp" -type f -name "$bin_name" | head -n 1 || true)"
+    if [ -n "$found" ]; then
+      mkdir -p "$target_dir"
+      cp "$found" "$target_dir/$cmd_name"
+      chmod +x "$target_dir/$cmd_name"
+      ok "$cmd_name 安装成功"
+    else
+      warn "$cmd_name 压缩包中未找到 $bin_name，跳过"
+    fi
+  else
+    warn "$cmd_name 下载或解压失败: $url"
+  fi
+  rm -rf "$tmp"
+}
+
+clone_zsh_plugin() {
+  local name="$1" repo="$2"
+  local dest="$HOME/.zsh/plugins/$name"
+  if [ -d "$dest" ]; then
+    ok "zsh 插件 $name 已存在"
+  else
+    mkdir -p "$HOME/.zsh/plugins"
+    info "克隆 zsh 插件 $name"
+    git clone --depth=1 "https://github.com/${repo}.git" "$dest" >/dev/null 2>&1 \
+      && ok "zsh 插件 $name 安装成功" \
+      || warn "克隆 $name 失败"
+  fi
+}
+
+install_linux_deps() {
+  header "安装 Linux 依赖（无需 sudo，安装至 ~/.local/bin 与 ~/.zsh/plugins）"
+
+  if [ "$ARCH_NAME" != "x86_64" ]; then
+    warn "当前架构 $ARCH_NAME 暂未配置自动二进制下载，将仅安装 Zsh 插件"
+  else
+    mkdir -p "$HOME/.local/bin"
+    export PATH="$HOME/.local/bin:$PATH"
+
+    install_linux_tar_bin starship "https://github.com/starship/starship/releases/latest/download/starship-x86_64-unknown-linux-musl.tar.gz"
+    install_linux_tar_bin eza      "https://github.com/eza-community/eza/releases/latest/download/eza_x86_64-unknown-linux-musl.tar.gz"
+    install_linux_tar_bin atuin    "https://github.com/atuinsh/atuin/releases/latest/download/atuin-x86_64-unknown-linux-musl.tar.gz"
+    install_linux_zip_bin yazi     "https://github.com/sxyazi/yazi/releases/latest/download/yazi-x86_64-unknown-linux-musl.zip"
+
+    local tag
+    if ! has_cmd zoxide; then
+      tag="$(gh_latest_tag ajeetdsouza/zoxide || true)"
+      [ -n "$tag" ] && install_linux_tar_bin zoxide "https://github.com/ajeetdsouza/zoxide/releases/download/${tag}/zoxide-${tag#v}-x86_64-unknown-linux-musl.tar.gz"
+    else ok "zoxide 已安装"; fi
+
+    if ! has_cmd fzf; then
+      tag="$(gh_latest_tag junegunn/fzf || true)"
+      [ -n "$tag" ] && install_linux_tar_bin fzf "https://github.com/junegunn/fzf/releases/download/${tag}/fzf-${tag#v}-linux_amd64.tar.gz"
+    else ok "fzf 已安装"; fi
+
+    if ! has_cmd bat; then
+      tag="$(gh_latest_tag sharkdp/bat || true)"
+      [ -n "$tag" ] && install_linux_tar_bin bat "https://github.com/sharkdp/bat/releases/download/${tag}/bat-${tag}-x86_64-unknown-linux-musl.tar.gz"
+    else ok "bat 已安装"; fi
+
+    if ! has_cmd fd; then
+      tag="$(gh_latest_tag sharkdp/fd || true)"
+      [ -n "$tag" ] && install_linux_tar_bin fd "https://github.com/sharkdp/fd/releases/download/${tag}/fd-${tag}-x86_64-unknown-linux-musl.tar.gz"
+    else ok "fd 已安装"; fi
+
+    if ! has_cmd rg; then
+      tag="$(gh_latest_tag BurntSushi/ripgrep || true)"
+      [ -n "$tag" ] && install_linux_tar_bin rg "https://github.com/BurntSushi/ripgrep/releases/download/${tag}/ripgrep-${tag}-x86_64-unknown-linux-musl.tar.gz"
+    else ok "rg 已安装"; fi
+
+    if ! has_cmd delta; then
+      tag="$(gh_latest_tag dandavison/delta || true)"
+      [ -n "$tag" ] && install_linux_tar_bin delta "https://github.com/dandavison/delta/releases/download/${tag}/delta-${tag}-x86_64-unknown-linux-musl.tar.gz"
+    else ok "delta 已安装"; fi
+
+    if ! has_cmd lazygit; then
+      tag="$(gh_latest_tag jesseduffield/lazygit || true)"
+      [ -n "$tag" ] && install_linux_tar_bin lazygit "https://github.com/jesseduffield/lazygit/releases/download/${tag}/lazygit_${tag#v}_linux_x86_64.tar.gz"
+    else ok "lazygit 已安装"; fi
+  fi
+
+  clone_zsh_plugin zsh-completions zsh-users/zsh-completions
+  clone_zsh_plugin zsh-autosuggestions zsh-users/zsh-autosuggestions
+  clone_zsh_plugin zsh-syntax-highlighting zsh-users/zsh-syntax-highlighting
+}
+
 backup_existing() {
   header "备份现有配置 → $BACKUP_DIR"
 
@@ -297,7 +442,7 @@ EOF
 finale() {
   header "安装完成"
   printf '\n%s%s✓ starter/shell 配置就绪%s\n\n' "$c_green" "$c_bold" "$c_reset"
-  printf '  1. 运行 %sexec zsh%s 或重启 Ghostty 立即生效\n' "$c_cyan" "$c_reset"
+  printf '  1. 运行 %sexec zsh%s 或重连终端立即生效\n' "$c_cyan" "$c_reset"
   printf '  2. 本机私有配置（如内网别名、nvm、~/bin 等）建议放入 %s~/.zshrc.local%s\n' "$c_cyan" "$c_reset"
   printf '  3. 如需回滚还原: %s%s --uninstall%s\n\n' "$c_bold" "$0" "$c_reset"
 }
@@ -315,17 +460,21 @@ main() {
   if ! $FORCE; then
     printf "\n${c_bold}即将执行:${c_reset}\n"
     if ! $NO_BREW; then
-      printf "  • 通过 Homebrew 安装/校验 Shell 与常用 CLI 依赖\n"
+      printf "  • 安装/校验 Shell 与常用 CLI 依赖\n"
     fi
     printf "  • 备份现有配置到 %s\n" "$BACKUP_DIR"
-    printf "  • 通过 symlink 部署 Ghostty / Starship / Yazi / Lazygit 等配置\n"
+    printf "  • 通过 symlink 部署 Shell / Starship / Yazi / Lazygit 等配置\n"
     printf "  • 在 ~/.zshrc 追加 starter-shell 加载块\n\n"
     read -rp "继续? (y/N) " ans < /dev/tty
     [[ "$ans" =~ ^[Yy]$ ]] || die "已取消"
   fi
 
   if ! $NO_BREW; then
-    install_brew_deps
+    if [ "$OS_NAME" = "Darwin" ]; then
+      install_brew_deps
+    else
+      install_linux_deps
+    fi
   fi
   backup_existing
   deploy_configs
